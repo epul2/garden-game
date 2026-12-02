@@ -160,13 +160,14 @@ export function endDay(world) {
   let grew = 0;
   let ready = 0;
   for (const bed of world.beds) {
-    if (!bed.crop) continue;
-    if (bed.water > 0) {
+    if (bed.crop && bed.water > 0) {
       bed.progress += growthForDay(cropById(bed.crop), season);
       grew += 1;
     }
+    // Every bed dries overnight — empty beds too, so rain-wet empty soil
+    // does not stay dark forever (review fix, msg 477).
     bed.water = Math.max(0, bed.water - WATER_DRY_PER_DAY);
-    if (bedReady(bed)) ready += 1;
+    if (bed.crop && bedReady(bed)) ready += 1;
   }
   const { seasonChanged, weather } = advanceDay(world.calendar, world.random);
   if (weather === 'rainy') {
